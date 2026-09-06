@@ -295,14 +295,15 @@ function renderSetup(){
   document.getElementById('fYear').value=CFG.year||'';
   document.getElementById('fBrand').value=CFG.brand||'';
   document.getElementById('setupGroups').innerHTML=(CFG.groups||[]).map((g,i)=>{
-    const D=derive(g);
+    const D=g.d0?derive(g):null;
     return '<div class="srow"><h3>กลุ่มที่ '+(i+1)+'</h3>'+
       '<div class="fld"><label>รหัสกลุ่ม</label><input data-i="'+i+'" data-k="id" value="'+esc(g.id)+'"></div>'+
       '<div class="fld"><label>แผนกที่นับ</label><input data-i="'+i+'" data-k="name" value="'+esc(g.name)+'"></div>'+
       '<div class="fld"><label>วันนับ Day 1</label><input type="date" data-i="'+i+'" data-k="d0" value="'+esc(g.d0)+'"></div>'+
-      '<div class="fld"><label>วันเริ่มห้าม RTV และ Transfer</label><input type="date" data-i="'+i+'" data-k="banFrom" value="'+esc(D.banFrom)+'"></div>'+
-      '<div class="calc">คำนวณอัตโนมัติ · Day 2 = '+sd(D.d1)+' · Apply = '+sd(D.apply)+
-      ' · ส่ง Checklist = '+sd(D.chk)+' · Countdown เริ่ม '+sd(shift(D.d0,-15))+'</div>'+
+      '<div class="fld"><label>วันเริ่มห้าม RTV และ Transfer</label><input type="date" data-i="'+i+'" data-k="banFrom" value="'+esc(D?D.banFrom:(g.banFrom||''))+'"></div>'+
+      (D?'<div class="calc">คำนวณอัตโนมัติ · Day 2 = '+sd(D.d1)+' · Apply = '+sd(D.apply)+
+        ' · ส่ง Checklist = '+sd(D.chk)+' · Countdown เริ่ม '+sd(shift(D.d0,-15))+'</div>'
+       :'<div class="calc">ยังไม่ได้ตั้งวันนับ Day 1</div>')+
       '<button class="del" data-del="'+i+'">ลบกลุ่มนี้</button></div>';
   }).join('');
 }
@@ -321,7 +322,8 @@ document.getElementById('setup').addEventListener('click',e=>{
   if(del!==undefined){CFG.groups.splice(+del,1);renderSetup();}
 });
 document.getElementById('addGroup').addEventListener('click',()=>{
-  const base=CFG.groups.length?CFG.groups[CFG.groups.length-1].d0:iso(new Date());
+  const last=CFG.groups.length?CFG.groups[CFG.groups.length-1]:null;
+  const base=(last&&last.d0)?last.d0:iso(new Date());
   CFG.groups.push({id:'G'+(CFG.groups.length+1),name:'ระบุแผนก',d0:shift(base,14),banFrom:shift(base,9)});
   renderSetup();
 });
