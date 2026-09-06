@@ -280,6 +280,9 @@ document.getElementById('backToday').addEventListener('click',()=>{
 document.getElementById('openToday').addEventListener('click',()=>{
   document.getElementById('home').classList.add('hide');
   document.getElementById('main').classList.remove('hide');
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.view==='Today'));
+  document.getElementById('viewToday').classList.remove('hide');
+  document.getElementById('viewFlow').classList.add('hide');
   window.scrollTo(0,0);
 });
 document.getElementById('backHome').addEventListener('click',()=>{
