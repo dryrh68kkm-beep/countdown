@@ -41,6 +41,16 @@ function checkDateRollover(){
 setInterval(checkDateRollover,60000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden)checkDateRollover(); });
 
+let manualGroupId=null; // group id picked via the Home group selector; null = follow resolveActiveGroup()
+
+function setSelectedDate(newDate){
+  followingToday=(newDate===actualToday);
+  selectedDate=newDate;
+  document.getElementById('todayLabel').textContent=thai(selectedDate);
+  document.getElementById('datePick').value=selectedDate;
+  build();
+}
+
 function derive(g){
   return {d0:g.d0,d1:shift(g.d0,1),apply:shift(g.d0,2),chk:shift(g.d0,-1),
           banFrom:g.banFrom||shift(g.d0,-5),banTo:shift(g.d0,1)};
@@ -50,6 +60,9 @@ function setSync(ok,msg){
   b.className='sync'+(ok?'':' off');
   document.getElementById('syncTxt').textContent=msg;
   document.getElementById('syncWho').textContent=USER?USER.email:'';
+  const hb=document.getElementById('homeSyncBar');
+  hb.className='homeSync'+(ok?'':' off');
+  document.getElementById('homeSyncTxt').textContent=msg;
 }
 
 async function saveDone(){
@@ -190,32 +203,79 @@ function getCountdownState(group,selectedDate){
   return {stage,daysRemaining,label,targetDate,selectedDate,group,D,off};
 }
 
+function renderGroupSelect(groups,activeId){
+  const wrap=document.getElementById('groupSelectWrap');
+  const sel=document.getElementById('groupSelect');
+  if(groups.length<2){ wrap.classList.add('hide'); return; }
+  wrap.classList.remove('hide');
+  sel.innerHTML=groups.map(g=>
+    '<option value="'+esc(g.id)+'"'+(g.id===activeId?' selected':'')+'>'+esc(g.id)+' — '+esc(g.name||'')+'</option>'
+  ).join('');
+}
+
 function renderHome(){
   document.getElementById('homeYear').textContent='ตรวจนับประจำปี '+esc(CFG.year||'');
   document.getElementById('homeBrand').textContent=CFG.brand||'';
-  const g=resolveActiveGroup(CFG.groups||[],selectedDate);
+
+  const groups=CFG.groups||[];
+  const resolved=resolveActiveGroup(groups,selectedDate);
+  const manual=manualGroupId?groups.find(x=>x.id===manualGroupId&&x.d0):null;
+  const g=manual||resolved;
+
   const empty=document.getElementById('homeEmpty');
-  const cal=document.getElementById('calendar3d');
+  const dayNavRow=document.querySelector('.dayNavRow');
   const cta=document.getElementById('openToday');
+  const backRow=document.getElementById('backTodayRow');
+
+  backRow.classList.toggle('hide',selectedDate===actualToday);
+
   if(!g){
     empty.classList.remove('hide');
-    cal.classList.add('hide');
+    dayNavRow.classList.add('hide');
     cta.classList.add('hide');
     document.getElementById('homeMsg').textContent='';
+    document.getElementById('groupSelectWrap').classList.add('hide');
     return;
   }
   empty.classList.add('hide');
-  cal.classList.remove('hide');
+  dayNavRow.classList.remove('hide');
   cta.classList.remove('hide');
+  renderGroupSelect(groups.filter(x=>x.d0),g.id);
+
   const st=getCountdownState(g,selectedDate);
-  const big=st.stage==='countdown'?String(st.daysRemaining)
-    :st.stage==='before'?String(st.daysRemaining)
+  const big=(st.stage==='countdown'||st.stage==='before')?String(st.daysRemaining)
     :st.stage==='d1'?'D1':st.stage==='d2'?'D2':st.stage==='apply'?'AP':'✓';
   document.getElementById('calNumber').textContent=big;
   document.getElementById('calPhaseLabel').textContent=g.id+' — '+(g.name||'');
   document.getElementById('calDateSub').textContent=thai(selectedDate);
   document.getElementById('homeMsg').textContent=st.label;
+
+  const b1=document.getElementById('calBehindNum1'),b2=document.getElementById('calBehindNum2');
+  if(st.stage==='countdown'&&st.daysRemaining>1){
+    b1.textContent=st.daysRemaining-1;
+    b2.textContent=st.daysRemaining>2?st.daysRemaining-2:'';
+  }else{
+    b1.textContent='';b2.textContent='';
+  }
 }
+
+function openSetupScreen(){
+  renderSetup();document.getElementById('setup').classList.add('on');window.scrollTo(0,0);
+}
+document.getElementById('homeSettingsBtn').addEventListener('click',openSetupScreen);
+document.getElementById('groupSelect').addEventListener('change',e=>{
+  manualGroupId=e.target.value||null;
+  renderHome();
+});
+document.getElementById('prevDay').addEventListener('click',()=>{
+  setSelectedDate(shift(selectedDate,-1));
+});
+document.getElementById('nextDay').addEventListener('click',()=>{
+  setSelectedDate(shift(selectedDate,1));
+});
+document.getElementById('backToday').addEventListener('click',()=>{
+  setSelectedDate(actualToday);
+});
 
 document.getElementById('openToday').addEventListener('click',()=>{
   document.getElementById('home').classList.add('hide');
@@ -262,9 +322,7 @@ document.getElementById('addGroup').addEventListener('click',()=>{
   CFG.groups.push({id:'G'+(CFG.groups.length+1),name:'ระบุแผนก',d0:shift(base,14),banFrom:shift(base,9)});
   renderSetup();
 });
-document.getElementById('openSetup').addEventListener('click',()=>{
-  renderSetup();document.getElementById('setup').classList.add('on');window.scrollTo(0,0);
-});
+document.getElementById('openSetup').addEventListener('click',openSetupScreen);
 document.getElementById('saveSetup').addEventListener('click',async()=>{
   await saveCfg();document.getElementById('setup').classList.remove('on');build();window.scrollTo(0,0);
 });
@@ -412,10 +470,7 @@ document.getElementById('main').addEventListener('click',async e=>{
 });
 document.getElementById('datePick').addEventListener('change',e=>{
   if(!e.target.value)return;
-  followingToday=false;
-  selectedDate=e.target.value;
-  document.getElementById('todayLabel').textContent=thai(selectedDate);
-  build();
+  setSelectedDate(e.target.value);
 });
 document.getElementById('resetBtn').addEventListener('click',async()=>{
   if(!confirm('ล้างเครื่องหมายทั้งหมดของทุกคน ยืนยันหรือไม่'))return;

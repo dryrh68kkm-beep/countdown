@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Countdown">
-<meta name="theme-color" content="#2563EB">
+<meta name="theme-color" content="#157A55">
 <title>Countdown</title>
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -26,19 +26,43 @@
 </div>
 
 <div class="wrap hide" id="home">
-  <div class="brand" id="homeBrand"></div>
-  <h1 id="homeYear"></h1>
-  <div class="calendar3d" id="calendar3d">
-    <div class="calRing"></div>
-    <div class="calPage calPage-behind2"></div>
-    <div class="calPage calPage-behind1"></div>
-    <div class="calPage calPage-front">
-      <div class="calLabel" id="calPhaseLabel">—</div>
-      <div class="calNumber" id="calNumber">—</div>
-      <div class="calSub" id="calDateSub">—</div>
-    </div>
+  <div class="homeTopRow">
+    <div class="brand" id="homeBrand"></div>
+    <button class="miniBtn" id="homeSettingsBtn" aria-label="ตั้งค่ารอบตรวจนับ">⚙</button>
   </div>
-  <div class="homeMsg" id="homeMsg">—</div>
+  <h1 id="homeYear"></h1>
+  <div class="homeSync" id="homeSyncBar">
+    <span class="dot"></span><span id="homeSyncTxt">กำลังเชื่อมต่อ</span>
+  </div>
+
+  <div class="mascotSlot" aria-hidden="true"></div>
+
+  <div class="groupSelectWrap hide" id="groupSelectWrap">
+    <label for="groupSelect" class="hide">เลือกกลุ่มตรวจนับ</label>
+    <select class="groupSelect" id="groupSelect" aria-label="เลือกกลุ่มตรวจนับ"></select>
+  </div>
+
+  <div class="dayNavRow">
+    <button class="dayNavBtn" id="prevDay" aria-label="วันก่อนหน้า">‹</button>
+    <div class="calendar3d" id="calendar3d">
+      <div class="calRing" aria-hidden="true"></div>
+      <div class="calPage calPage-behind2" aria-hidden="true"><span class="calBehindNum" id="calBehindNum2"></span></div>
+      <div class="calPage calPage-behind1" aria-hidden="true"><span class="calBehindNum" id="calBehindNum1"></span></div>
+      <div class="calPage calPage-front">
+        <div class="calLabel" id="calPhaseLabel">—</div>
+        <div class="calNumber" id="calNumber" aria-live="polite">—</div>
+        <div class="calSub" id="calDateSub">—</div>
+      </div>
+    </div>
+    <button class="dayNavBtn" id="nextDay" aria-label="วันถัดไป">›</button>
+  </div>
+
+  <div class="homeMsg" id="homeMsg" aria-live="polite">—</div>
+
+  <div class="backTodayRow hide" id="backTodayRow">
+    <span class="previewPill">กำลังดูวันที่อื่น <button id="backToday">กลับวันนี้</button></span>
+  </div>
+
   <button class="btn solid homeCta" id="openToday">เปิดดูงานวันนี้</button>
   <div class="homeEmpty hide" id="homeEmpty">ยังไม่มีรอบตรวจนับ ให้ผู้ดูแลตั้งค่าก่อน</div>
 </div>
@@ -51,13 +75,13 @@
       <h1><span id="yearLabel"></span><br>วันนี้ต้องทำอะไร</h1>
     </div>
     <div class="topbtns">
-      <button class="gear" id="backHome">‹</button>
-      <button class="gear" id="openSetup">⚙</button>
+      <button class="gear" id="backHome" aria-label="กลับหน้า Countdown">‹</button>
+      <button class="gear" id="openSetup" aria-label="ตั้งค่ารอบตรวจนับ">⚙</button>
     </div>
   </div>
   <div class="datebar">
     <div><div class="lbl">วันที่</div><div class="val" id="todayLabel">—</div></div>
-    <input type="date" id="datePick">
+    <input type="date" id="datePick" aria-label="เลือกวันที่">
   </div>
   <div class="sync" id="syncBar">
     <span class="dot"></span><span id="syncTxt">กำลังเชื่อมต่อ</span>
