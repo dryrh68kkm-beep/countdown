@@ -293,7 +293,8 @@ const THD=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
 function thai(s){const t=d(s);return THD[t.getDay()]+' '+t.getDate()+' '+THM[t.getMonth()]+' '+(t.getFullYear()+543);}
 function sd(s){const t=d(s);return t.getDate()+' '+THM[t.getMonth()];}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-let TODAY=iso(new Date());
+const actualToday=iso(new Date()); // real device date — never mutated by UI/date picker
+let selectedDate=actualToday;
 
 function derive(g){
   return {d0:g.d0,d1:shift(g.d0,1),apply:shift(g.d0,2),chk:shift(g.d0,-1),
@@ -325,13 +326,13 @@ function build(){
 
   (CFG.groups||[]).forEach(g=>{
     if(!g.d0)return;
-    const D=derive(g), off=diff(TODAY,D.d0), toCount=-off;
+    const D=derive(g), off=diff(selectedDate,D.d0), toCount=-off;
 
-    if(diff(TODAY,D.banFrom)>=0&&diff(TODAY,D.banTo)<=0)
+    if(diff(selectedDate,D.banFrom)>=0&&diff(selectedDate,D.banTo)<=0)
       alerts.push({h:'ห้าม RTV และ Transfer',s:g.id+' · '+sd(D.banFrom)+' ถึง '+sd(D.banTo)});
-    if(TODAY===D.apply)
+    if(selectedDate===D.apply)
       alerts.push({h:'ห้ามใช้ Adjust Code 22 และ 23',s:g.id+' · วัน Apply Stock'});
-    if(TODAY===D.chk)
+    if(selectedDate===D.chk)
       alerts.push({h:'ส่ง Checklist ก่อน 09.00 น.',s:g.id+' · ต้องผ่าน 95% ไม่งั้นรายงาน LP_StockTake ทันที'});
 
     let badge='',sub='',cls='';
@@ -582,8 +583,8 @@ document.getElementById('main').addEventListener('click',async e=>{
 });
 document.getElementById('datePick').addEventListener('change',e=>{
   if(!e.target.value)return;
-  TODAY=e.target.value;
-  document.getElementById('todayLabel').textContent=thai(TODAY);
+  selectedDate=e.target.value;
+  document.getElementById('todayLabel').textContent=thai(selectedDate);
   build();
 });
 document.getElementById('resetBtn').addEventListener('click',async()=>{
@@ -637,8 +638,8 @@ if(typeof firebase==='undefined'){
     USER=u;
     document.getElementById('login').classList.add('hide');
     document.getElementById('main').classList.remove('hide');
-    document.getElementById('todayLabel').textContent=thai(TODAY);
-    document.getElementById('datePick').value=TODAY;
+    document.getElementById('todayLabel').textContent=thai(selectedDate);
+    document.getElementById('datePick').value=selectedDate;
     setSync(true,'ซิงค์กับทีมแล้ว');
 
     db.collection('stockcount').doc('tasks').onSnapshot(s=>{
