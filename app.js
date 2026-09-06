@@ -23,12 +23,13 @@ const THD=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
 function thai(s){const t=d(s);return THD[t.getDay()]+' '+t.getDate()+' '+THM[t.getMonth()]+' '+(t.getFullYear()+543);}
 function sd(s){const t=d(s);return t.getDate()+' '+THM[t.getMonth()];}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-let actualToday=iso(new Date()); // real device date — advances on its own if the app stays open across midnight
-let selectedDate=actualToday;
-let followingToday=true; // becomes false once the user manually picks a date via the date picker
+function getActualToday(){ return iso(new Date()); } // real device date, read fresh every call — never mutated by UI
+let actualToday=getActualToday();
+let selectedDate=actualToday; // date the UI is currently showing — moves independently of actualToday
+let followingToday=true; // becomes false once the user manually picks/navigates to a date
 
 function checkDateRollover(){
-  const now=iso(new Date());
+  const now=getActualToday();
   if(now===actualToday)return;
   actualToday=now;
   if(!followingToday)return;
