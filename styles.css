@@ -203,7 +203,7 @@ details.sec[open]>summary .arrow{transform:rotate(90deg)}
 .previewPill{display:inline-flex;align-items:center;gap:10px;background:var(--warning-soft);
   color:#92400E;font-size:13px;font-weight:700;border-radius:20px;padding:8px 8px 8px 14px}
 .previewPill button{font-family:inherit;font-size:13px;font-weight:800;color:#fff;
-  background:var(--primary);border:0;border-radius:16px;padding:7px 12px;cursor:pointer;min-height:32px}
+  background:var(--primary);border:0;border-radius:16px;padding:10px 14px;cursor:pointer;min-height:44px}
 
 .homeCta{max-width:320px;margin:0 auto;min-height:52px}
 .homeEmpty{background:var(--card);border:1px dashed var(--border);border-radius:16px;

@@ -149,7 +149,7 @@ function paint(id,arr,msg){
       by='<div class="by">✓ '+esc(i.rec.by)+(w?' · '+w.getDate()+' '+THM[w.getMonth()]+' '+
          String(w.getHours()).padStart(2,'0')+':'+String(w.getMinutes()).padStart(2,'0'):'')+'</div>';
     }
-    return '<div class="'+c+'" data-k="'+esc(i.k)+'">'+
+    return '<div class="'+c+'" data-k="'+esc(i.k)+'" role="checkbox" aria-checked="'+(i.rec?'true':'false')+'" tabindex="0" aria-label="ทำเครื่องหมายว่าทำแล้ว: '+esc(t.x)+'">'+
       '<div class="box">✓</div><div class="tbody">'+
       '<div class="meta"><b>'+esc(i.g)+'</b> · ข้อ '+esc(t.n)+' · '+range+'</div>'+
       '<div class="txt">'+esc(t.x)+'</div>'+
@@ -470,6 +470,13 @@ document.getElementById('main').addEventListener('click',async e=>{
   if(done[k])delete done[k];
   else done[k]={by:USER?USER.email.split('@')[0]:'',at:Date.now()};
   build();await saveDone();
+});
+document.getElementById('main').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  const el=e.target.closest('.task');
+  if(!el)return;
+  e.preventDefault();
+  el.click();
 });
 document.getElementById('datePick').addEventListener('change',e=>{
   if(!e.target.value)return;
