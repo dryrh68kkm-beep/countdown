@@ -147,13 +147,20 @@ function paint(id,arr,msg){
 
 /* ================= Countdown Home (Phase 2 — static) ================= */
 
-function getActiveGroup(){
-  const groups=(CFG.groups||[]).filter(g=>g.d0);
-  if(!groups.length)return null;
+/**
+ * เลือกกลุ่มหลักที่ควรแสดง countdown บนหน้า Home
+ * Priority: (1) กลุ่มที่ selectedDate อยู่ในช่วง D-15..Apply โดยเลือกกลุ่มที่ D1 ใกล้ selectedDate ที่สุด
+ *           (2) ถ้าไม่มีกลุ่มไหน active ให้เลือก D1 ในอนาคตที่ใกล้ที่สุด
+ *           (3) ถ้าทุกกลุ่มจบแล้ว ให้เลือกกลุ่มที่เพิ่งจบล่าสุด
+ *           (4) ไม่มีกลุ่มที่มี d0 เลย → null
+ */
+function resolveActiveGroup(groups,selectedDate){
+  const withD0=(groups||[]).filter(g=>g.d0);
+  if(!withD0.length)return null;
   let inRange=null,inRangeAbs=Infinity;
   let upcoming=null,upcomingDiff=Infinity;
   let pastDone=null,pastDiff=Infinity;
-  groups.forEach(g=>{
+  withD0.forEach(g=>{
     const D=derive(g), off=diff(selectedDate,D.d0);
     if(off>=-15&&off<=2){
       if(Math.abs(off)<inRangeAbs){inRange=g;inRangeAbs=Math.abs(off);}
@@ -166,23 +173,27 @@ function getActiveGroup(){
   return inRange||upcoming||pastDone;
 }
 
-function getCountdownState(g){
-  if(!g)return null;
-  const D=derive(g), off=diff(selectedDate,D.d0), toCount=-off;
-  let phase,label;
-  if(off<-15){phase='before';label='เริ่มนับอีก '+(toCount-15)+' วัน';}
-  else if(off<0){phase='countdown';label='เหลืออีก '+toCount+' วัน';}
-  else if(off===0){phase='d1';label='วันนับ D1';}
-  else if(off===1){phase='d2';label='วันนับ D2';}
-  else if(off===2){phase='apply';label='วัน Apply Stock';}
-  else{phase='done';label='จบรอบแล้ว';}
-  return {group:g,off,toCount,phase,label,D};
+/**
+ * คำนวณ countdown state ของ 1 กลุ่ม ณ selectedDate
+ * stage: before | countdown | d1 | d2 | apply | completed
+ */
+function getCountdownState(group,selectedDate){
+  if(!group)return null;
+  const D=derive(group), off=diff(selectedDate,D.d0), toCount=-off;
+  let stage,daysRemaining,label,targetDate=D.d0;
+  if(off<-15){stage='before';daysRemaining=toCount-15;label='เริ่มนับอีก '+daysRemaining+' วัน';}
+  else if(off<0){stage='countdown';daysRemaining=toCount;label='เหลืออีก '+daysRemaining+' วัน';}
+  else if(off===0){stage='d1';daysRemaining=0;label='วันนับ D1';}
+  else if(off===1){stage='d2';daysRemaining=0;label='วันนับ D2';targetDate=D.d1;}
+  else if(off===2){stage='apply';daysRemaining=0;label='วัน Apply Stock';targetDate=D.apply;}
+  else{stage='completed';daysRemaining=0;label='จบรอบแล้ว';targetDate=D.apply;}
+  return {stage,daysRemaining,label,targetDate,selectedDate,group,D,off};
 }
 
 function renderHome(){
   document.getElementById('homeYear').textContent='ตรวจนับประจำปี '+esc(CFG.year||'');
   document.getElementById('homeBrand').textContent=CFG.brand||'';
-  const g=getActiveGroup();
+  const g=resolveActiveGroup(CFG.groups||[],selectedDate);
   const empty=document.getElementById('homeEmpty');
   const cal=document.getElementById('calendar3d');
   const cta=document.getElementById('openToday');
@@ -196,10 +207,10 @@ function renderHome(){
   empty.classList.add('hide');
   cal.classList.remove('hide');
   cta.classList.remove('hide');
-  const st=getCountdownState(g);
-  const big=st.phase==='countdown'?String(st.toCount)
-    :st.phase==='before'?String(st.toCount-15)
-    :st.phase==='d1'?'D1':st.phase==='d2'?'D2':st.phase==='apply'?'AP':'✓';
+  const st=getCountdownState(g,selectedDate);
+  const big=st.stage==='countdown'?String(st.daysRemaining)
+    :st.stage==='before'?String(st.daysRemaining)
+    :st.stage==='d1'?'D1':st.stage==='d2'?'D2':st.stage==='apply'?'AP':'✓';
   document.getElementById('calNumber').textContent=big;
   document.getElementById('calPhaseLabel').textContent=g.id+' — '+(g.name||'');
   document.getElementById('calDateSub').textContent=thai(selectedDate);
